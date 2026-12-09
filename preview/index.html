@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>dsh-masses-startup · 插件实机效果预览</title>
+<link rel="stylesheet" href="../lib/splash.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Microsoft YaHei UI', 'Segoe UI', system-ui, sans-serif;
+    background: #f3f5f4; color: #2a3034;
+    transition: background .35s ease, color .35s ease;
+  }
+  html[data-theme="dark"], html[data-theme="dark"] body {
+    background: #0f131a; color: #dbe4f0;
+  }
+  .mock-app {
+    position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
+  }
+  .mock-card {
+    width: min(680px, 92vw); padding: 28px 32px;
+    border: 1px solid rgba(128,128,128,.22);
+    background: rgba(128,128,128,.06);
+    border-radius: 12px;
+  }
+  .mock-card h2 { font-size: 18px; margin-bottom: 10px; }
+  .mock-card p { font-size: 13px; line-height: 1.7; opacity: .78; margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .btn {
+    padding: 7px 13px; border-radius: 7px; border: 1px solid rgba(128,128,128,.3);
+    background: rgba(128,128,128,.12); color: inherit; cursor: pointer;
+    font: 12px Consolas, monospace;
+  }
+  .btn.primary { background: #3a5bc2; border-color: #6e8bff; color: #fff; font-weight: 700; }
+  .hud {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    z-index: 2147483100;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+    padding: 7px 10px; border-radius: 8px;
+    background: rgba(18, 22, 28, .88); border: 1px solid rgba(255,255,255,.15);
+    backdrop-filter: blur(10px); color: #e6edf3; font: 11px Consolas, monospace;
+    max-width: 96vw;
+  }
+  .hud button, .hud select {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+    color: #e6edf3; padding: 4px 9px; font: 11px Consolas, monospace; cursor: pointer;
+  }
+  .hud button.primary { background: #3a5bc2; border-color: #6e8bff; color: #fff; font-weight: 700; }
+  .hud select option { background: #181c24; }
+  .hud label { display: inline-flex; align-items: center; gap: 5px; }
+</style>
+</head>
+<body>
+
+<main class="mock-app">
+  <div class="mock-card">
+    <h2>DSH NEXT · DeepSeek Harness（模拟主界面）</h2>
+    <p>
+      此页面直接加载插件目录中的 <code>lib/splash.css</code>、<code>lib/splash.js</code> 与 <code>lib/assets/bgm.mp3</code>，
+      所见即装入 DSH 后的实机效果。你可以切换下方「软件主题」与「启动页主题（白色 / 黑色 / 跟随软件）」并测试音量与试听。
+    </p>
+    <div class="row">
+      <button class="btn primary" onclick="playSplash(10.5)">▶ 重播 10.5 秒启动</button>
+      <button class="btn" onclick="playSplash(16.0)">♫ 完整 16 秒（至 00:17 停顿）</button>
+      <button class="btn" onclick="playSplash(0)">∞ 超时持续活态</button>
+    </div>
+  </div>
+</main>
+
+<div class="hud">
+  <button class="primary" onclick="playSplash(10.5)">▶ 10.5s</button>
+  <button onclick="playSplash(16.0)">♫ 16s</button>
+  <button onclick="playSplash(0)">∞ 活态</button>
+  <select id="sel-theme" title="启动页主题设置">
+    <option value="auto" selected>插件主题: 跟随软件</option>
+    <option value="light">插件主题: 白色蓝图</option>
+    <option value="dark">插件主题: 黑色蓝图</option>
+  </select>
+  <button id="btn-host-theme">模拟软件主题: 浅色</button>
+  <select id="sel-exit" title="退场风格">
+    <option value="wipe">退场: 光扫</option>
+    <option value="mosaic">退场: 像素</option>
+    <option value="scan">退场: 扫描</option>
+  </select>
+  <button id="btn-grid">⊞ 网格</button>
+  <label>音量 <input id="rng-vol" type="range" min="0" max="1" step="0.02" value="0.72" style="width:74px" /><span id="lbl-vol">72%</span></label>
+  <button id="btn-audition">▶ 试听</button>
+</div>
+
+<script>
+  window.__DSH_MASSES_MANUAL__ = true
+  window.__DSH_MASSES_BGM_URL__ = '../lib/assets/bgm.mp3'
+</script>
+<script src="../lib/splash.js"></script>
+<script>
+  var cfg = {
+    enabled: true,
+    theme: 'auto',
+    blueprintGrid: false,
+    exitStyle: 'wipe',
+    showLoader: true,
+    allowSkip: true,
+    music: true,
+    musicVolume: 0.72
+  }
+  var auditionAudio = null
+
+  function stopAudition() {
+    if (auditionAudio) { auditionAudio.pause(); auditionAudio.currentTime = 0 }
+    document.getElementById('btn-audition').textContent = '▶ 试听'
+  }
+
+  function playSplash(dur) {
+    stopAudition()
+    window.__DSH_MASSES_API__.replay(cfg, { preview: true, durationSec: dur })
+  }
+
+  document.getElementById('sel-theme').addEventListener('change', function (e) {
+    cfg.theme = e.target.value
+    playSplash(10.5)
+  })
+  document.getElementById('btn-host-theme').addEventListener('click', function (e) {
+    var html = document.documentElement
+    var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+    html.setAttribute('data-theme', next)
+    e.target.textContent = '模拟软件主题: ' + (next === 'dark' ? '深色' : '浅色')
+  })
+  document.getElementById('sel-exit').addEventListener('change', function (e) {
+    cfg.exitStyle = e.target.value
+  })
+  document.getElementById('btn-grid').addEventListener('click', function () {
+    cfg.blueprintGrid = !cfg.blueprintGrid
+    var root = document.getElementById('dsh-masses-root')
+    if (root) root.classList.toggle('dms-blueprint', cfg.blueprintGrid)
+  })
+  document.getElementById('rng-vol').addEventListener('input', function (e) {
+    cfg.musicVolume = Number(e.target.value)
+    document.getElementById('lbl-vol').textContent = Math.round(cfg.musicVolume * 100) + '%'
+    if (auditionAudio) auditionAudio.volume = cfg.musicVolume
+  })
+  document.getElementById('btn-audition').addEventListener('click', function (e) {
+    if (auditionAudio && !auditionAudio.paused) {
+      stopAudition()
+      return
+    }
+    if (!auditionAudio) {
+      auditionAudio = new Audio('../lib/assets/bgm.mp3')
+      auditionAudio.addEventListener('ended', stopAudition)
+    }
+    auditionAudio.currentTime = 0
+    auditionAudio.volume = cfg.musicVolume
+    auditionAudio.play().catch(function () {})
+    e.target.textContent = '■ 停止'
+  })
+
+  playSplash(10.5)
+</script>
+</body>
+</html>

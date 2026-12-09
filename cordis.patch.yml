@@ -1,0 +1,7 @@
+# dsh-laterano-splash — DSH bundle patch
+# 安装：
+#   dsh plugin --profile desktop add <本目录路径>
+#   dsh plugin --profile web add <本目录路径>
+- insert:
+    - id: dsh-laterano-splash
+      name: dsh-laterano-splash

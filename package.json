@@ -1,0 +1,45 @@
+{
+  "name": "dsh-laterano-splash",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness 启动界面动画插件（众生行记 / The Masses' Travels 平面构成风格）：手绘扰动圆环、扇形笔触射线、摇摆旋转铭文环、飞翔羽兽、星座测绘网与拼贴图版，支持白色蓝图 / 黑色蓝图 / 跟随软件主题、自定义音乐音量与实时试听。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek-harness-desktop",
+    "startup",
+    "splash",
+    "boot-animation",
+    "the-masses-travels"
+  ],
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "preview/index.html",
+    "安装.cmd",
+    "打开预览.cmd",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ],
+      "platform": "web"
+    }
+  },
+  "license": "MIT"
+}
